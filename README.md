@@ -19,7 +19,7 @@ Le script `bookworm.py` expose plusieurs commandes CLI permettant d'exécuter de
 
 ## Architecture du Projet
 
-Le projet suit des standards de code propre et une structure modulaire. Les opérations lourdes ont été optimisées afin de ne pas utiliser de modèles volumineux, garantissant ainsi une exécution rapide sans consommer trop de ressources[cite: 97].
+Le projet suit des standards de code propre et une structure modulaire. Les opérations lourdes ont été optimisées afin de ne pas utiliser de modèles volumineux, garantissant ainsi une exécution rapide sans consommer trop de ressources.
 
 ```text
 .
@@ -34,3 +34,5 @@ Le projet suit des standards de code propre et une structure modulaire. Les opé
 │   └── topics.py
 └── utils/
     └── downloader.py   # Gestion des requêtes HTTP vers le Proj
+
+Les dépendance nécessaires sont données dans le `requirement.py`

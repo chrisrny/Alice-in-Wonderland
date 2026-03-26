@@ -4,7 +4,7 @@ from utils.downloader import download_book
 
 nltk.download("punkt_tab", quiet=True)
 
-
+#fonction de resumé extractif avec scoring de mot et classement des phrases en fonction de fréquence de mot dedans ayant un bon score 
 def compute_summary(book_id):
     text = download_book(book_id)[:50000].replace("\r\n", "\n").replace("\r", "\n")
     sentences = nltk.sent_tokenize(text)
