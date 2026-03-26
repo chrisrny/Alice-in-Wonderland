@@ -29,32 +29,35 @@ BOOKS = {
     68283: "The Call of Cthulhu",
 }
 
+def get_tokens(book_id):
+    try:
+        text = download_book(book_id)[:30000]
+        return [w.lower() for w in nltk.word_tokenize(text) if w.isalpha()]
+    except Exception:
+        return []
 
 def compute_similar(book_id):
-    texts = {}
+    target_tokens = get_tokens(book_id)
+    if not target_tokens:
+        return []
+    target_counts = Counter(target_tokens)
+    target_norm = np.linalg.norm(list(target_counts.values()))
+
+    scores = {}
+    
     for bid in BOOKS:
-        try:
-            texts[bid] = [w.lower() for w in nltk.word_tokenize(download_book(bid)[:30000]) if w.isalpha()]
-        except:
+        if bid == book_id:
             continue
-
-    vocab = list({w for tokens in texts.values() for w in tokens})
-    idx = {w: i for i, w in enumerate(vocab)}
-
-    def to_vec(tokens):
-        vec = np.zeros(len(vocab), dtype=np.float32)
-        for w, c in Counter(tokens).items():
-            if w in idx:
-                vec[idx[w]] = c / len(tokens)
-        return vec
-
-    vectors = {bid: to_vec(tokens) for bid, tokens in texts.items()}
-    target = vectors[book_id]
-
-    scores = {
-        bid: np.dot(target, vec) / (np.linalg.norm(target) * np.linalg.norm(vec))
-        for bid, vec in vectors.items()
-        if bid != book_id and np.linalg.norm(vec) > 0
-    }
+            
+        ref_tokens = get_tokens(bid)
+        if not ref_tokens:
+            continue
+            
+        ref_counts = Counter(ref_tokens)
+        ref_norm = np.linalg.norm(list(ref_counts.values()))
+        
+        if ref_norm > 0:
+            dot_product = sum(target_counts[w] * ref_counts[w] for w in target_counts.keys() & ref_counts.keys())
+            scores[bid] = dot_product / (target_norm * ref_norm)
 
     return [BOOKS[bid] for bid in sorted(scores, key=scores.get, reverse=True)[:5]]
